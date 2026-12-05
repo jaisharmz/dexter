@@ -21,8 +21,8 @@ a fixed number of tries, then move to the next largest source of error.
   and every probability, plus per-task errors, comparisons between runs and reliability. Name failure
   clusters with a sparse phrase ("I can figure out from examples"), and make the context copyable into
   a coding agent.
-- **Cluster in order:** task type, then whether the task is in or out of the training distribution,
-  then error type.
+- **Cluster in order:** task type and output type, then whether the task is in or out of the training
+  distribution, then error type.
 - **Cheapest change first.** Number the models as a ladder, one change per rung: the vanilla model,
   then inference-only changes (how the answer is read out, removing a bias), then the first
   finetune. Inference before training, training before architecture. "Try the simple, intuitive
@@ -43,8 +43,9 @@ a fixed number of tries, then move to the next largest source of error.
 ## Where data comes from
 
 Ask in this order. Can a program generate the task and compute its label from a config? Generate it
-procedurally. If not, can an LLM write it realistically? Look for public data first and generate only
-if none fits. If neither, look for public data, and most likely drop the idea. Public data must test
+procedurally. If not, can an LLM write it realistically? Look for public data first: if it has the exact
+distribution, collect it and consider generating more; if it is only close, or there is none, generate with
+the LLM. If an LLM can't, look for public data, and most likely drop the idea. Public data must test
 the same skill on a different surface, with no overlap with any eval row.
 
 Every set passes a gate before training: labels re-solved by a second method, answer options
@@ -59,6 +60,13 @@ logits are available can be distilled instead of trained on hard labels.
   spread between seeds.
 - **Nothing that is tuned is fitted on eval data.** That covers temperatures, thresholds and data
   mixes. Audit for it.
+- **Re-sample the base on rows picked for failing.** They pass more often the next time with no training
+  at all. On IFBench the same model went from 19% to 28% on them (2026-11-23).
+- **Control the recipe before blaming the data.** One arm with the same steps on the model's own passing
+  traces. If it moves, the recipe did it.
+- **Verify the reasoning, as well as the answer.** Two verifiers passed every answer of a set whose written
+  checks were looser than the verifier, and the model learned the loose check.
+- **A split found after a result gets its own test** on rows that did not suggest it.
 - **Compare against an honest cheap baseline.** A model that outputs uniform probabilities can score
   well on a metric that weights calibration. The bar is the baseline after temperature scaling.
 

@@ -30,6 +30,28 @@ const WEEK = 7 * 24 * 3600 * 1000;
 
 export const untagged = (title) => String(title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "");
 
+// A title's shape (Jai, 2026-12-03, on reading the queue in Docket: "make the stuff when I click on it
+// much more readable"). The first line is a headline: the act, short enough to scan. Everything a fresh
+// session needs goes below it, one fact or step per "- " bullet. Lists, the brief and the #queue digest
+// show the headline; Docket and the board's drawer show the bullets.
+export const HEADLINE_ROOM = 90;
+
+export const headline = (title) => untagged(title).split("\n")[0].trim();
+
+// `add "[Jai] Sign the lease" --bullet "The PDF is temp/lease/v2.pdf." --bullet ...` -> the title.
+export const compose = (title, bullets = []) =>
+  [String(title ?? "").trim(), ...bullets.map((b) => String(b).trim()).filter(Boolean).map((b) => `- ${b.replace(/^[-*•]\s+/, "")}`)].join("\n");
+
+// A warning for a title that is one long paragraph, or null when its shape is fine.
+export const shapeWarning = (title) => {
+  const head = headline(title);
+  if (head.length <= HEADLINE_ROOM) return null;
+  return `warning: the headline is ${head.length} characters. Keep the first line under ${HEADLINE_ROOM} (the act), and put the rest in --bullet "<one fact or step>" lines (CLAUDE.md, "Deferred work").`;
+};
+
+// Every "--name value" after a command, in order, for a flag that may repeat.
+export const flagValues = (args, name) => args.flatMap((a, i) => (a === `--${name}` && i + 1 < args.length ? [args[i + 1]] : []));
+
 export const checkName = (name) => {
   const clean = String(name ?? "").trim().toLowerCase();
   if (!NAME.test(clean)) throw new Error(`a name is two to four lowercase words joined by hyphens, such as interview-prep, not "${name}"`);

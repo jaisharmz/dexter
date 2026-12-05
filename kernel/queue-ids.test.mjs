@@ -65,3 +65,13 @@ test("depends_on can hold uuids or, from before uuids, numbers", () => {
   assert.match(legacy.items[0].uuid, ids.UUID);
   assert.equal(legacy.items[1].uuid, "kept", "an existing uuid never changes");
 });
+
+test("a title is a headline, then one bullet per fact or step", () => {
+  const title = ids.compose("[Jai] Sign the lease addendum", ["The PDF is temp/lease/v2.pdf.", "- Clause 4 is flagged.", "  "]);
+  assert.equal(title, "[Jai] Sign the lease addendum\n- The PDF is temp/lease/v2.pdf.\n- Clause 4 is flagged.");
+  assert.equal(ids.headline(title), "Sign the lease addendum");
+  assert.equal(ids.shapeWarning(title), null);
+  assert.match(ids.shapeWarning(`[AI] ${"word ".repeat(30)}`), /headline is \d+ characters/);
+  assert.deepEqual(ids.flagValues(["x", "--bullet", "a", "--tier", "now", "--bullet", "b"], "bullet"), ["a", "b"]);
+  assert.equal(ids.deriveName(title, new Set()), "sign-lease-addendum", "a name comes from the headline's words");
+});

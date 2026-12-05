@@ -55,7 +55,8 @@ A page whose job is teaching takes the textbook form (`skills/textbook/SKILL.md`
 
 ## Decks
 
-A deck follows the same order: the decision, a first-principles build-up of one idea and one figure per slide, then a slide or two per important paper or option, in the operator's slide style (`skills/slides/config/style.md`). A slide cannot run code, so render the computed figures to images from the same code, use a short clip from the explainer studio (`skills/daily-briefing/explainer/`) when something has to move, and link the interactive page for depth.
+A deck follows the same order: the decision, a first-principles build-up of one idea and one figure per slide, then a slide or two per important paper or option, in the operator's slide style (`skills/slides/config/style.md`), with figures from the kit in
+`skills/slides/references/visual-slides.md`. A slide cannot run code, so render the computed figures to images from the same code, use a short clip from the explainer studio (`skills/daily-briefing/explainer/`) when something has to move, and link the interactive page for depth.
 
 ## Pairs with
 

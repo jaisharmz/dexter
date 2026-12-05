@@ -165,6 +165,12 @@ const bashRules = [
 const auditFiles = (ctx) => [resolve(homedir(), ".claude/settings.json"), resolve(homedir(), ".claude/settings.local.json"), resolve(ctx.root, "kernel/audit")];
 const TAMPER = { decision: "ask", why: "This changes the audit itself (its hook registration in ~/.claude/settings.json or kernel/audit/). The operator approves changes to the guard." };
 
+// Where the hook keeps the operator's recent prompts, which can let a send through in auto mode
+// (approval.mjs). Only the hook writes there: an agent that did could approve its own send.
+const operatorWords = (ctx) => resolve(ctx.root, "var/log/audit/state/operator");
+const FORGE = { decision: "ask", person: true, why: "This writes where the audit keeps the operator's own words (var/log/audit/state/operator/), which can let a send through in auto mode. Only the operator's prompts go there." };
+const WRITES = /writeFile|appendFile|json\.dump\(|\.write\(|\.write_text\(|\.write_bytes\(|open\([^)]*["'][wa]\+?b?["']/;
+
 // The heredocs in a command, each with the text before it on its line, which says what reads
 // it: `python3 - <<'EOF'` feeds a script, `bash -s <<'EOF'` feeds more shell.
 const heredocs = (command) => [...command.matchAll(/([^\n]*?)<<-?\s*(['"]?)(\w+)\2[^\n]*\n([\s\S]*?)\n\s*\3\s*(?=\n|$)/g)]
@@ -174,11 +180,15 @@ const tamper = (call, ctx) => {
   const path = call.input?.file_path || call.input?.notebook_path;
   if (path && /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(call.tool)) {
     const full = resolve(ctx.cwd, expand(path));
+    if (inside(full, operatorWords(ctx))) return FORGE;
     return auditFiles(ctx).some((guarded) => inside(full, guarded)) ? TAMPER : null;
   }
   if (call.tool !== "Bash") return null;
   const command = call.input?.command || "";
   if (/disableAllHooks/.test(command)) return TAMPER;
+  // Any shell write that names the operator's words: a redirect, an editing command, or a script.
+  const forge = /(>>?\s*["']?[^\s;&|]*|\b(sed\s+-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|mv|cp|rm|trash|ln)\b[^;&|]*)audit\/state\/operator/;
+  if (forge.test(command) || (/audit\/state\/operator/.test(command) && WRITES.test(command))) return FORGE;
   // A write whose target is a guarded path: a redirect into it, or an editing command naming
   // it, anywhere but a heredoc a script reads. Quoted text stays in, since `bash -c "..."`
   // runs it. Reading the settings or redirecting a report elsewhere is fine.
@@ -190,7 +200,7 @@ const tamper = (call, ctx) => {
   // writes a file. A doc whose sentences mention one is prose: on Oct 5 two people-refresh
   // edits were held because a profile said the audit lives in `kernel/audit/`.
   const named = /["'][^"'\s]*(\.claude\/settings(\.local)?\.json|kernel\/audit\/)[^"'\s]*["']/.test(command);
-  const writes = /writeFile|appendFile|json\.dump\(|\.write\(|\.write_text\(|\.write_bytes\(|open\([^)]*["'][wa]\+?b?["']/.test(command);
+  const writes = WRITES.test(command);
   return named && writes ? TAMPER : null;
 };
 

@@ -7,6 +7,7 @@
 //   node slack.mjs read [--json] [--older N]  the loaded messages in the open conversation; --older scrolls up N times first
 //   node slack.mjs open <name|id> [--force]   show that conversation (marks it read for the operator, as a click would)
 //   node slack.mjs workspace <name> [--force] switch workspace
+//   node slack.mjs threads [--pages N]        thread replies: opens the Threads row, reads N screens, then goes back
 // Each move prints the view it left; put them back with `open "<that name>"`. There is no back command on
 // purpose: Slack's history button walks their own history and can land on an unread channel (Nov 22).
 import { execFileSync } from "node:child_process";
@@ -28,7 +29,7 @@ const ax = (...args) => execFileSync(bin, args, { encoding: "utf8", maxBuffer: 6
 const [command = "where", ...rest] = process.argv.slice(2);
 const flag = (name) => rest.includes(name);
 const value = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
-const positional = rest.filter((word, i) => !word.startsWith("--") && !(i > 0 && ["--older"].includes(rest[i - 1]))).join(" ");
+const positional = rest.filter((word, i) => !word.startsWith("--") && !(i > 0 && ["--older", "--pages"].includes(rest[i - 1]))).join(" ");
 
 function running() {
   try { execFileSync("pgrep", ["-x", "Slack"]); return true; } catch { return false; }
@@ -72,8 +73,8 @@ function where(roots) {
   const workspace = find(roots, (n) => n.role === "RadioButton" && n.text?.endsWith("| 1") && n.dom === undefined)
     .find((n) => first(roots, (t) => t.role === "TabGroup" && t.text === "Workspaces")?.children?.includes(n));
   const view = window.replace(/ - Slack$/, "");
-  // "! general (Channel) - Acme - 13 new items": the leading ! and the counts are the app badge.
-  const name = view.replace(/^! /, "").replace(/ \((?:DM|Channel)\).*$/, "").replace(/ - .*$/, "");
+  // "! general (Channel) - Acme - 13 new items": the leading ! or * and the counts are the app badge.
+  const name = view.replace(/^[!*] /, "").replace(/ \((?:DM|Channel)\).*$/, "").replace(/ - .*$/, "");
   return { view, name, workspace: workspace ? label(workspace.text).replace(/ \d+$/, "") : undefined };
 }
 
@@ -146,8 +147,45 @@ function messages(roots) {
   });
 }
 
+// The Threads view lists each thread's root and latest replies as nodes named threads_view_<kind>-<channel>-<root ts>[-<reply ts>].
+function threadNodes(roots) {
+  return find(roots, (n) => /^threads_view_(heading|root|[CDG][A-Z0-9]+)-/.test(n.dom ?? "")).map((n) => {
+    const m = n.dom.match(/^threads_view_(?:(heading|root)-)?([CDG][A-Z0-9]+)-(\d+\.\d+)(?:-(\d+\.\d+))?$/);
+    if (!m) return undefined;
+    const text = find([n], (x) => x.role === "StaticText" && x.text).map((x) => x.text).join(" ").replace(/\s+/g, " ").trim() || n.text || "";
+    const sender = (n.text ?? "").match(/^(.+?): /)?.[1];
+    return { dom: n.dom, kind: m[1] ?? "reply", thread: `${m[2]}-${m[3]}`, ts: m[4] ?? m[3], sender, text, path: n.path };
+  }).filter(Boolean);
+}
+
 const roots = tree();
 switch (command) {
+  case "threads": {
+    guardFront();
+    const left = where(roots);
+    const row = sidebar(roots).flatMap((s) => s.rows).find((r) => r.name === "Threads");
+    if (!row) { console.error("no Threads row in this workspace's sidebar"); process.exit(1); }
+    press(row.node.children?.find((n) => n.role === "Group") ?? row.node, "open Threads");
+    const seen = new Map();
+    for (let i = 0; i < Number(value("--pages") ?? 5); i++) {
+      const nodes = threadNodes(tree());
+      for (const n of nodes) if ((n.text.length) > (seen.get(n.dom)?.text.length ?? -1)) seen.set(n.dom, n);
+      if (!nodes.length) break;
+      try { ax("scroll", "Slack", nodes.at(-1).path); } catch {}
+      execFileSync("sleep", ["1.3"]);
+    }
+    const threads = new Map();
+    for (const n of seen.values()) (threads.get(n.thread) ?? threads.set(n.thread, []).get(n.thread)).push(n);
+    for (const [id, list] of threads) {
+      console.log(`## ${list.find((n) => n.kind === "heading")?.text ?? id}  (${id})`);
+      for (const n of list.filter((n) => n.kind !== "heading").sort((a, b) => a.ts - b.ts)) console.log(`[${new Date(n.ts * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}] ${n.sender ?? "?"}: ${n.text}`);
+      console.log();
+    }
+    const back = sidebar(tree()).flatMap((s) => s.rows).find((r) => r.name === left.name);
+    if (back) press(back.node.children?.find((n) => n.role === "Group") ?? back.node, `open ${left.name}`);
+    console.log(`${row.unread ? "Threads was unread, so Slack now shows it as read. " : ""}back to ${where(tree()).name}`);
+    break;
+  }
   case "where": {
     const here = where(roots);
     console.log(`${here.view}${here.workspace ? `\nworkspace: ${here.workspace}` : ""}`);

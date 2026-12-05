@@ -146,6 +146,15 @@ table.names td.none { color: var(--ink-3); }
 .toc .tt a { color: var(--ink); border-bottom-color: var(--rule); font-weight: 600; }
 .toc .tw { grid-column: 2; color: var(--ink-2); font-size: .95rem; }
 @media (max-width: 34rem) { .toc li { grid-template-columns: minmax(0, 1fr); } .toc .tw { grid-column: 1; } }
+.toc li.tpart { padding-top: 1.1rem; border-bottom: 1px solid var(--ink); }
+.toc li.tpart .tn { color: var(--eng); }
+.toc li.tpart .tt a { font-family: var(--serif); font-size: 1.08rem; }
+
+/* ---------- parts: a foundation block, then the chapters that use it ---------- */
+.part { padding-top: 4.4rem; display: flex; flex-direction: column; gap: .45rem; }
+.part .pnum { font-family: var(--sans); font-size: .82rem; letter-spacing: .2em; text-transform: uppercase; color: var(--eng); margin: 0; border-top: 4px double var(--ink); padding-top: 1.1rem; }
+.part h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.1rem, 6vw, 2.9rem); line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+.part .pwhat { font-size: 1.1rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
 
 .chapter { padding-top: 3.6rem; display: flex; flex-direction: column; gap: .75rem; }
 .chapter > p, .chapter > ul { margin: 0; }
@@ -173,8 +182,8 @@ table.names td.none { color: var(--ink-3); }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: .35rem 0 !important; padding: .15rem 0; }
 mjx-container { color: var(--ink); }
 .fnum { font-family: var(--sans); font-weight: 600; color: var(--eng); margin-right: .55rem; }
-.research { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
-.research ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+.research, .usedin { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.research ul, .usedin ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
 .exercises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
 .exercises .ex { max-width: none; border-top: 1px solid var(--rule); padding-top: .6rem; }
 .exercises .exhead { margin: 0; font-weight: 600; }
@@ -190,7 +199,7 @@ mjx-container { color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .chips li { font-family: var(--sans); font-size: .76rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: .12rem .6rem; max-width: none; }
 /* a long display equation scrolls inside its own box instead of widening the page */
-.stmt > *, .proof > *, .chapter > *, .front > *, .notes > *, .research > * { min-width: 0; max-width: 100%; }
+.stmt > *, .proof > *, .chapter > *, .front > *, .notes > *, .research > *, .usedin > *, .part > * { min-width: 0; max-width: 100%; }
 mjx-container[display="true"] { display: block !important; }
 .eqbox { overflow-x: auto; overflow-y: hidden; max-width: 100%; min-width: 0; -webkit-overflow-scrolling: touch; }
 

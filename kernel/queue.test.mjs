@@ -114,9 +114,10 @@ test("list --brief puts the operator's items first, one line each, cut to the wi
   ]);
   const out = queue(path, "list", "--brief");
   assert.match(out, /^4 open: 1 waiting on you, 1 being worked on, 1 ready for the AI, 1 blocked\n/);
-  assert.match(out, /Waiting on you \(1\)\n {2}#2 {2}later {2}send the reply and more/);
-  assert.match(out, /Being worked on \(1\)\n {2}#4 {2}worker {2}\[AI\] item 4/);
-  assert.match(out, /Blocked \(1\)\n {2}#3 {2}later {2}after #1: \[AI\] item 3/);
+  // Numbers are places in line: his item first, then what is underway, then the AI's, then blocked.
+  assert.match(out, /Waiting on you \(1\)\n {2}1 {2}later {2}send the reply and more/);
+  assert.match(out, /Being worked on \(1\)\n {2}2 {2}worker {2}\[AI\] item 4/);
+  assert.match(out, /Blocked \(1\)\n {2}4 {2}later {2}after 3: \[AI\] item 3/);
   assert.ok(out.indexOf("Waiting on you") < out.indexOf("Up next for the AI"));
   for (const line of out.split("\n")) assert.ok(line.length <= 100, `over 100 columns: ${line}`);
   assert.match(out, /and more…$/m);

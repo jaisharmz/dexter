@@ -68,12 +68,21 @@ export const arxivLookup = (id) => {
 
 // role-outreach's collision check, through the database's real path: the sandbox cannot open it
 // through the ~/.claude/skills symlink, and the check then fails closed on every address.
+// The script exits 1 when an address collides, with its verdict still on stdout, so a hit is read
+// from the error's stdout; only a run with no JSON verdict falls through to fail closed.
 export const collisionLookup = (email) => {
-  const output = execFileSync("/usr/bin/python3", ["-m", "scripts.collision", "--email", email, "--json"], {
-    cwd: join(ROOT, "skills", "role-outreach"),
-    env: { ...process.env, OUTBOUND_ROOT: join(ROOT, "skills", "outbound-sourcing") },
-    encoding: "utf8",
-  });
+  let output;
+  try {
+    output = execFileSync("/usr/bin/python3", ["-m", "scripts.collision", "--email", email, "--json"], {
+      cwd: join(ROOT, "skills", "role-outreach"),
+      env: { ...process.env, OUTBOUND_ROOT: join(ROOT, "skills", "outbound-sourcing") },
+      encoding: "utf8",
+    });
+  } catch (error) {
+    const verdict = (() => { try { return JSON.parse(String(error.stdout || "")); } catch { return null; } })();
+    if (verdict && typeof verdict.usable === "boolean") return verdict;
+    throw error;
+  }
   return JSON.parse(output);
 };
 
@@ -185,6 +194,10 @@ export const judge = (card, { now = new Date(), offline = false, arxiv = arxivLo
     const status = line.split(":")[0];
     if (status === "blocked" && !(card.kind === "recruiter" && card.act !== "application")) {
       fail.push({ id: "pipeline", why: `${card.company} is mid-process or capped (role-apply gate: ${line}). Write to the recruiter thread only.` });
+    } else if (status === "signed") {
+      // added by me: he works there now, so a note to his own hiring contacts is not going around anyone
+      if (card.act === "application") fail.push({ id: "pipeline", why: `The operator signed with ${card.company}; never apply there.` });
+      else warn.push({ id: "pipeline", why: `The operator signed with ${card.company} (role-apply gate: ${line}). Write only to his own contacts there.` });
     } else if (status === "applied-before" || status === "skipped-before") {
       warn.push({ id: "pipeline", why: `role-apply gate: ${line}. Say so in the note if it matters, and read the reason.` });
     } else if (status === "error") {

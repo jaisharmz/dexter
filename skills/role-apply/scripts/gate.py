@@ -4,7 +4,9 @@ The rule: a company is blocked while a recruiter, interview, assessment or offer
 less than six months old, or while a hold the operator set by hand (a warm path they are working
 themselves) stands. A pending application (one in the last six months that has not ended in a
 rejection) blocks only at a company that publishes a cap or cooldown, listed in
-references/caps.json. A cap that names the day it lifts ("until 2026-12-29") blocks until then even
+references/caps.json. A company where the operator signed an offer (an "offer_signed" record in
+responses.jsonl) reads "signed": it is never applied to again, and the reach gate lets notes to his
+own hiring contacts there through. A cap that names the day it lifts ("until 2026-12-29") blocks until then even
 after a rejection, since a cooldown like ElevenLabs' counts every application whatever its outcome.
 Anywhere else a second role is allowed, and the verdict is
 "applied-before": look the company's policy up (careers FAQ, posting text, Ashby's
@@ -112,6 +114,10 @@ def verdict(company):
 def standing(company):
     holds_path = STATE / "holds.json"
     holds = json.loads(holds_path.read_text()) if holds_path.exists() else {}
+    # added by me: an offer he signed outlasts the six month window and outranks every other record, holds included
+    signed = [record for record in records(company) if record[1] == "offer_signed"]
+    if signed:
+        return "signed", signed
     for key in keys(company):
         if key in holds:
             return "blocked", [("", "hold", holds[key])]
@@ -146,7 +152,8 @@ def main():
     blocked = False
     for name in names:
         result, recent = verdict(name)
-        blocked |= result == "blocked"
+        # added by me: a signed company is never an application target
+        blocked |= result in ("blocked", "signed")
         print(f"{result}: {name}")
         if not quiet:
             for date, kind, detail in recent[:6]:

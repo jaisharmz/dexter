@@ -152,8 +152,8 @@ const commands = {
       const at = args.indexOf(`--${name}`);
       return at === -1 ? fallback : args[at + 1];
     };
-    const title = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")).join(" ");
-    if (!title) throw new Error("usage: queue add <title> [--name two-to-four-words] [--tier now|next|soon|later] [--depends 1,some-name] [--priority N] [--channel name]");
+    const title = ids.compose(args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")).join(" "), ids.flagValues(args, "bullet"));
+    if (!title) throw new Error("usage: queue add <[AI] headline> [--bullet <one fact or step>]... [--name two-to-four-words] [--tier now|next|soon|later] [--depends 1,some-name] [--priority N] [--channel name]");
 
     ids.ensureUuids(db);
     const taken = ids.takenNames(db);
@@ -180,6 +180,8 @@ const commands = {
     toposort(db.items.filter((i) => i.state !== "done"), db); // fail fast on cycles
     save(db);
     console.log(`${ids.label(item)} queued in ${TIERS[ownTier(item)]}: ${item.title}`);
+    const warning = ids.shapeWarning(item.title);
+    if (warning) console.error(warning);
   },
 
   list(db, args) {

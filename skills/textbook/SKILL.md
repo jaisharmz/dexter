@@ -1,6 +1,6 @@
 ---
 name: textbook
-description: Write a page that teaches as a short textbook with computed figures. A title page, preface and contents, then chapters that each open with the motivation and the intuition, state one idea, derive it, build it up in interactive figures that compute it on a toy, show it four ways joined by short derivations, compute where it breaks and name what is open, connect it to the reader's research, and end with exercises, derivations to redo from a blank page, and verified readings, with an appendix of prerequisites. Parallel agents build the figures against a written contract, a script merges everything into one self-contained artifact with typeset math, and the exercises can be the cards of a drills deck. Use when the operator asks to learn, go deep on, or be taught a set of ideas or a field's foundations as a page; says "make it a textbook", "teach me X from first principles" for more than a chat answer, or "ideas like X"; or wants an explainer artifact turned into a book.
+description: Write a page that teaches as a short textbook with computed figures. A title page, preface and contents, then chapters that each open with the motivation and the intuition, state one idea, derive it, build it up in interactive figures that compute it on a toy, show it four ways joined by short derivations, compute where it breaks and name what is open, connect it to the reader's research, and end with exercises, derivations to redo from a blank page, and verified readings. The prerequisites get foundation chapters of their own, each placed right before the chapters that use it. Parallel agents build the figures against a written contract, a script merges everything into one self-contained artifact with typeset math, and the exercises can be the cards of a drills deck. Use when the operator asks to learn, go deep on, or be taught a set of ideas or a field's foundations as a page; says "make it a textbook", "teach me X from first principles" for more than a chat answer, or "ideas like X"; or wants an explainer artifact turned into a book.
 argument-hint: <topic | list of ideas> [--chapters N] [--deck] [--into <folder>]
 user-invocable: true
 ---
@@ -75,8 +75,8 @@ form on top of the figure rules in `kernel/guidelines/visual.md`.
      searching the web, and cross-check the chapter's derivations against them). Then two to
      four verified readings, then one project that ends in a number.
 
-   Under each chapter's lead, one line names the earlier chapters and the prerequisites it
-   uses ("Uses Chapter 2 and Appendix A.1"), linked.
+   Under each chapter's lead, one line names the earlier chapters it uses, foundation
+   chapters included ("Uses Chapters 2 and F1"), linked.
 
 ## Introducing an idea
 
@@ -105,11 +105,18 @@ it. Check every section against these, in order:
 Before shipping a book, give separate fresh agents a few chapters each, this list, and a
 sample of the operator's own writing, and have them return exact patches; apply them inside
 each patch's chapter only.
-5. **Appendix A: Prerequisites.** Every tool the chapters use without building it (Itô's
-   lemma, a transform, a theorem from measure theory), one paragraph each: the statement, why
-   it holds, the chapters that use it, and where to learn it (a local course folder or a
-   verified book chapter).
-6. **Appendix B.** The ideas that almost made the book, one line each on why.
+5. **Foundation chapters, in parts.** Every tool the chapters use without building it (Itô's
+   lemma, a transform, a theorem from measure theory) gets a chapter of its own, labeled F1,
+   F2 in reading order, with every part an idea chapter has, taught as slowly, except that
+   "In your research" becomes "Where the book uses it" (`div.usedin`), a list of the chapters
+   that use it and for what. Group the chapters into parts and open each part with the
+   foundations its chapters need, placed right before the first chapter that uses them, so a
+   tool is learned just before it is used and a block of chapters follows. The contents list
+   the parts, the preface says which foundations open each part, and a reader who knows a
+   foundation can skip it. A one-paragraph appendix of prerequisites is the wrong form: the
+   operator called it "a missed opportunity" because the theory and intuition are what they
+   wanted (Oct 22). The build accepts lettered chapter labels, `<!--fig:ID@F1-->`.
+6. **Appendix.** The ideas that almost made the book, one line each on why.
 7. **Footer.** How the figures compute their numbers, and where the source and deck live.
 
 ### What a textbook never does
@@ -222,7 +229,7 @@ it in the day's memory file. Republish from the same path to keep the link.
 ## Files
 
 - `assets/shell.html` is the template: title page, preface, contents, introduction, one
-  chapter with every part, appendix and footer, plus the MathJax setup.
+  part header, one chapter with every part, the appendix and footer, plus the MathJax setup.
 - `assets/style.css` holds the tokens (both themes), the textbook classes and the figure frame.
 - `assets/runtime.js` is the figure runtime: lazy setup, canvases at device pixel ratio,
   theme-aware colors, seeded randomness, play loops that pause off screen.

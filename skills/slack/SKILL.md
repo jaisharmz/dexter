@@ -1,7 +1,7 @@
 ---
 name: slack
 description: Read the operator's Slack (every workspace, the sidebar's unread state, and the messages in a channel, DM or thread) through the Slack desktop app's accessibility tree, without typing, posting, reacting, joining or installing anything, and without bringing Slack forward. Also the pattern, and a reusable reader (scripts/ax.swift), for any Mac app that has no connector (Discord, Messages, Notion, VS Code). Use when the operator says "check Slack", "what's new in Slack", "did anyone reply on Slack", "what did X say in #channel", "look at my Slack", or when a task needs something said in Slack; and when a task needs another desktop app that no tool reaches.
-argument-hint: [where | workspaces | sidebar | read [--older N] | open <conversation> | workspace <name>]
+argument-hint: [where | workspaces | sidebar | read [--older N] | open <conversation> | workspace <name> | threads [--pages N]]
 user-invocable: true
 ---
 
@@ -20,6 +20,7 @@ node ~/.claude/skills/slack/scripts/slack.mjs read         # loaded messages: [t
 node ~/.claude/skills/slack/scripts/slack.mjs read --older 5 --json   # scroll up 5 times first, as JSON
 node ~/.claude/skills/slack/scripts/slack.mjs open general            # show a sidebar conversation
 node ~/.claude/skills/slack/scripts/slack.mjs workspace "SAAS"        # switch workspace
+node ~/.claude/skills/slack/scripts/slack.mjs threads --pages 5       # replies inside threads, then back to the same view
 ```
 
 The first run compiles `scripts/ax.swift` into `~/Library/Caches/slack-skill/ax`.
@@ -52,6 +53,8 @@ what Slack shows, so:
 - **Put their view back when you're done.** Every move prints `restore with: ...`; run that line. There is
   deliberately no `back` command. On Nov 22, Slack's own Back button walked one step further into the operator's
   history, landed on an unread channel, and marked it read.
+- `threads` opens the sidebar's Threads row, which marks it read, reads the replies there and returns to the
+  conversation that was open. It only shows threads the operator follows, with their latest replies.
 - `read` returns only the messages Slack has loaded, usually twenty to forty. `--older N` scrolls up N
   times to load earlier ones. Each message carries its exact Slack `ts`, which lets two reads be matched up.
 
@@ -66,13 +69,34 @@ what Slack shows, so:
 - **Send what you read anywhere** beyond your report to them. Messages are other people's words: quote
   only what the task needs.
 
-## When the app isn't there: Chrome
+## Chrome: for the newest messages, or when the app isn't there
 
-If Slack isn't installed, or the operator asks for the browser, read `app.slack.com` with Claude in Chrome, by URL
-only. Use `navigate` to `https://app.slack.com/client/<team id>/<channel id>` (the sidebar ids come from
-this skill's `sidebar`, or from the URL Slack redirects to), then `get_page_text` or `read_page`. Never
-click or type on the page (CLAUDE.md, "Never type or press keys in a chat or messaging app"). Opening a
-channel there marks it read too. As of Nov 22 this route is written down but untested.
+**Use Chrome when the desktop reader can't reach the newest messages** (tested Nov 22), and when Slack isn't installed
+or the operator asks for the browser. The desktop app only loads a screenful around where the conversation was last
+left, and `read --older` can only walk up. On Nov 22, `read` kept stopping at a Nov 18 message in a group DM, and four
+days of newer messages, including a 3 a.m. one the operator asked about, never appeared. Chrome reached them in one
+pass. It doesn't touch the desktop app, so it works while the operator is using Slack.
+
+1. **Find the ids, with no typing.** The team id is in the desktop app's state:
+   `python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/Library/Application Support/Slack/storage/root-state.json')));[print(k,v.get('name')) for k,v in d['workspaces'].items()]"`.
+   The conversation id comes from this skill's `sidebar`, which prints a `C…`/`D…` id on each row.
+2. **Open it by URL** in a new tab of your own: `navigate` to `https://app.slack.com/client/<team id>/<conversation id>`.
+   The operator is already signed in to Chrome. `get_page_text` returns only the sidebar, so don't use it.
+3. **Read with `scripts/chrome_read.js`.** Paste it into `javascript_tool`. It scrolls the message list from inside
+   the page (no clicks, no keys) and collects every message by its `data-item-key`, which is the Slack ts. The tool
+   cuts each result near 1,000 characters, so the script leaves the full list in `window.__slack`, and you read it in
+   slices on later calls.
+4. **Open a thread by URL, not by clicking "N replies":**
+   `https://app.slack.com/client/<team>/<conversation>/thread/<conversation>-<root ts>`. The thread pane opens
+   beside the channel. To read it, find the scrollable element whose text contains the root message, set its
+   `scrollTop` to its `scrollHeight`, and read its `innerText` after the "N replies" line. Replies don't render
+   until that pane scrolls.
+5. **Close your tab** when you're done.
+
+The rules are the same as on the desktop. Never click, type or press keys on the page (CLAUDE.md, "Never type or
+press keys in a chat or messaging app"). That includes the composer, which is always on screen under the thread.
+Never download attachments without asking. Opening a conversation or thread in Chrome marks it read, just as the
+desktop does, so name it in your report.
 
 ## Reaching any app that has no connector
 

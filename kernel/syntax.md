@@ -26,10 +26,11 @@ applies it to this request only. Options, never obligations — this is the "bri
 up as reminders" mechanism.
 
 Current lenses: `+autonomy` `+throughput` `+abstraction` `+system-design` `+deslop`
-`+ordering` `+core` `+small` `+visual`.
+`+ordering` `+core` `+small` `+visual` `+simplified`.
 (`+core` → `core-idea`: find the one five-minute idea that unlocks the most, and lead with it.)
 (`+small` → `start-small`: 1-2 items checked by eye, then 4-5, then scale.)
 (`+visual` → `visual`: the core idea built in figures that compute the real thing, then figures per important paper, project or option.)
+(`+simplified` or `+simple` → `simplified`: the simpler, more intuitive explanation wins over the complete one; say in a line what was left out.)
 (`+abstraction` → `software-abstraction`, `+deslop` → `deslopification`; the short
 form is the one to use.)
 

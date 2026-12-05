@@ -5,7 +5,24 @@ notice adds an entry here, newest first. An entry says what a running Dexter now
 differently and where to read more. Smaller fixes and new `LEARNED.md` lessons ride along
 without an entry.
 
+## 2026-12-05
+
+- A new lens, `+simplified` (short form `+simple`, `kernel/guidelines/simplified.md`): when one explanation
+  is simpler and easier to follow but leaves something out, and another is complete but harder to follow,
+  Dexter picks the simple one and says in one line what it left out. Diagrams keep to one idea, stated in
+  the title, in about five to nine shapes. It never makes something simpler by saying something false, and
+  it does not apply to specs or graded work.
+
 ## 2026-11-22
+
+- Sends work in auto mode again when the operator approved them in their own words. The audit hook keeps
+  each session's last few prompts (`kernel/audit/approval.mjs`), and a send to someone else goes on to Claude
+  Code's own check when one of them says to send it to that person, or the latest is as short as "yes, send
+  it". Questions, sends the operator says they will make themselves, and pasted text approve nothing, and only
+  the hook may write where those words are kept.
+- `/textbook` teaches every tool a chapter leans on (a lemma, a transform, a theorem) in foundation chapters,
+  F1, F2 and on, placed in parts right before the first chapter that uses them, and each chapter names the
+  earlier chapters it uses.
 
 - `/slack` reads Slack through the desktop app's accessibility tree: every workspace and its unread
   badge, the sidebar's conversations, and the loaded messages in a channel or DM, with `--older` to scroll
@@ -21,6 +38,13 @@ without an entry.
   A Type 2 test asks whether new data delivers it (with and without, from one checkpoint). Training data
   comes from a program before an LLM, and from an LLM before public data, and every result gets a
   mechanism as well as a number.
+
+- The slides skill gains a figure kit for visually driven decks (`skills/slides/references/visual-slides.md`):
+  a slide is a short title, one figure, one bold takeaway line and a grey setup footnote. Eleven kinds of
+  figure are written up with how each is drawn (a system overview whose nodes open later slides, one real
+  example carried through the pipeline, a design-decisions map with red circles in speaking order, a
+  results ladder, curves labeled on the lines, and more), along with what each color means and how to rebuild
+  charts as native Slides shapes from scripts that save every plotted number.
 
 ## 2026-11-13
 

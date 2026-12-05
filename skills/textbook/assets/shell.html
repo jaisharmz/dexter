@@ -29,14 +29,16 @@ window.MathJax = {
 <section class="front" id="preface">
   <h2>Preface</h2>
   <p>WHAT THE BOOK IS ABOUT: THE ONE CLAIM THAT UNITES THE CHAPTERS.</p>
-  <p>HOW THE CHAPTERS ARE ORDERED, AND THE PARTS EVERY CHAPTER HAS: the motivation, the intuition (the smallest example worked with numbers, its one-sentence read-back, and one computed picture), the statement, a derivation, figures, four ways to see the idea joined by short derivations, where it breaks and what is open, connections to research, exercises, derivations to redo from a blank page, and notes. Appendix A states the prerequisites the chapters assume.</p>
+  <p>HOW THE CHAPTERS ARE ORDERED, AND THE PARTS EVERY CHAPTER HAS: the motivation, the intuition (the smallest example worked with numbers, its one-sentence read-back, and one computed picture), the statement, a derivation, figures, four ways to see the idea joined by short derivations, where it breaks and what is open, connections to research, exercises, derivations to redo from a blank page, and notes.</p>
+  <p>HOW THE PARTS ARE ORDERED: EACH PART OPENS WITH THE FOUNDATION CHAPTERS (F1, F2) THAT TEACH THE TOOLS ITS CHAPTERS USE, PLACED RIGHT BEFORE THE FIRST CHAPTER THAT NEEDS THEM.</p>
   <p>Every figure computes its idea in the page on a small problem, and the numbers in its caption come from that computation at the settings the caption names. The figure under "Where it breaks" computes the failure itself. HOW THE EXERCISES WORK.</p>
   <h3>Contents</h3>
   <ol class="toc">
     <li><span class="tn">Introduction</span><span class="tt"><a href="#intro">INTRODUCTION TITLE</a></span><span class="tw">ONE LINE.</span></li>
+    <li class="tpart"><span class="tn">Part I</span><span class="tt"><a href="#part1">PART TITLE</a></span></li>
+    <li><span class="tn">Chapter F1</span><span class="tt"><a href="#FUNIT">FOUNDATION TITLE</a></span><span class="tw">ONE LINE ON THE TOOL IT TEACHES.</span></li>
     <li><span class="tn">Chapter 1</span><span class="tt"><a href="#UNIT">CHAPTER TITLE</a></span><span class="tw">ONE LINE ON THE CHAPTER'S IDEA.</span></li>
-    <li><span class="tn">Appendix A</span><span class="tt"><a href="#prereq">Prerequisites</a></span><span class="tw">THE TOOLS THE CHAPTERS ASSUME, IN ONE LINE.</span></li>
-    <li><span class="tn">Appendix B</span><span class="tt"><a href="#near">Ideas that almost made the book</a></span><span class="tw">ONE LINE.</span></li>
+    <li><span class="tn">Appendix</span><span class="tt"><a href="#near">Ideas that almost made the book</a></span><span class="tw">ONE LINE.</span></li>
   </ol>
 </section>
 
@@ -53,10 +55,20 @@ window.MathJax = {
   </div>
 </section>
 
+<section class="part" id="part1">
+  <p class="pnum">Part I</p>
+  <h2>PART TITLE</h2>
+  <p class="pwhat">WHAT THE PART'S CHAPTERS SHARE, AND WHICH FOUNDATION CHAPTERS OPEN IT.</p>
+</section>
+
+<!-- A foundation chapter (id="FUNIT", cnum "Chapter F1", sections F1.1 to F1.8, figures placed
+     with @F1) has every part a chapter has, with "Where the book uses it" in a div class="usedin"
+     in place of "In your research". It comes right before the first chapter that uses it. -->
+
 <section class="chapter" id="UNIT">
   <header class="chead"><p class="cnum">Chapter 1</p><h2>CHAPTER TITLE</h2><p class="cfield">THE FIELD IT COMES FROM</p></header>
   <p class="lead">THE IDEA IN TWO SENTENCES, SMALL ENOUGH TO LEARN IN FIVE MINUTES.</p>
-  <p class="uses">Uses Chapter N and <a href="#pre-SLUG">Appendix A.K</a>.</p>
+  <p class="uses">Uses Chapters N and <a href="#FUNIT">F1</a>.</p>
 
   <h3><span class="sn">1.1</span>Motivation</h3>
   <p>A CONCRETE SCENE OR TASK ("SUPPOSE YOU..."), THE QUESTION IT RAISES, THEN THE PROBLEM THAT FORCED THE IDEA AND WHY THE OLD VIEW FAILED.</p>
@@ -138,18 +150,8 @@ window.MathJax = {
   </div>
 </section>
 
-<section class="front" id="prereq">
-  <h2>Appendix A: Prerequisites</h2>
-  <p>THE TOOLS THE CHAPTERS USE WITHOUT BUILDING THEM.</p>
-  <ol class="prereq">
-    <li id="pre-SLUG"><p class="pt"><span class="sn">A.1</span>TOOL</p>
-      <p>ONE PARAGRAPH: THE STATEMENT AND THE REASON IT HOLDS.</p>
-      <p class="pw">Used in Chapters N (FOR WHAT). Learn it in WHERE, VERIFIED.</p></li>
-  </ol>
-</section>
-
 <section class="front" id="near">
-  <h2>Appendix B: Ideas that almost made the book</h2>
+  <h2>Appendix: Ideas that almost made the book</h2>
   <ul class="cases">
     <li><b>NAME.</b> WHAT IT IS, AND WHY IT RANKED BELOW THE CHAPTERS.</li>
   </ul>

@@ -105,6 +105,8 @@
     "interview_scheduled": {"status": "Interviewing", "label": "Interview scheduled"},
     "assessment": {"status": "Assessment", "label": "Assessment"},
     "rejection": {"status": "Rejected", "label": "Rejection"},
+    "withdrawn": {"status": "Withdrawn/Closed", "label": "Withdrawn"},
+    "offer_accepted": {"status": "Offer", "label": "Offer accepted"},
     "recruiter_outreach": {"status": null, "label": "Recruiter reply"}
   },
   "live": ["Offer", "Interviewing", "Assessment"],

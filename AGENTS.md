@@ -91,6 +91,8 @@ Full rules in `kernel/reasoning.md`. Read it before a long run, not after.
 - `kernel/finding-people.md` — how to find a person and a real address: entry points, then a walk over papers, code and coauthors. Read before any people search or outreach.
 - `etc/channels.json` — the channel map, including each channel's default approval mode.
 - `node kernel/queue.mjs list` — deferred work by tier (now, next, soon, later), dependency-ordered.
+- A queue title is a short headline (the act, under 90 characters), then one `--bullet "<fact or step>"` per line: what to do, where it is, why. `queue.mjs add` and `pqueue.mjs add` both take `--bullet`; the full rule is in `CLAUDE.md`, "Deferred work".
+- The numbers the operator sees on the queue are places in line (1 is next), and they move as the queue does. A bare number from him means a place: `pqueue show @3`. Write to him about an item by its headline, never its stored `#N`.
 
 ## Session Startup
 

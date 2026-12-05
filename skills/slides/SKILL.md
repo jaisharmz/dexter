@@ -142,7 +142,9 @@ model is involved. The rules for both are in `presets/README.md`.
 
 The deck's shape follows `kernel/guidelines/visual.md`: the decision, a first-principles build-up
 with one idea and one computed figure per slide, then a slide or two per important paper or
-option, and a link to an interactive page for depth.
+option, and a link to an interactive page for depth. `references/visual-slides.md` is the figure
+kit: the slide anatomy, eleven kinds of figure with how each is drawn, what each color means,
+and how to build charts from native shapes out of stored results.
 
 Draw simple diagrams with the builder's shapes. For curves, geometry or anything
 mathematical, render a figure with 3Blue1Brown's manim (`github.com/3b1b/manim`) or
@@ -156,6 +158,7 @@ them.
     scripts/measure_decks.py    contact sheets and measurements from PDF exports of their decks
     assets/deck.js              pptxgenjs starter that reads the profile's tokens
     references/google-slides.md upload, import, replace, move between accounts, check
+    references/visual-slides.md the figure kit for visually driven decks
     presets/                    three finished looks (consulting, research, technical) with builders;
                                 README.md covers fonts, icons, flowcharts and building on a template
     scripts/icon.py             Lucide icons in the deck's palette, as PNG or an animated Manim clip

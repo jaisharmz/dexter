@@ -17,6 +17,10 @@ import { append, DIR, redact, ROOT, scrub, STATE } from "./ledger.mjs";
 import { chromeContext, noteHolders } from "./chrome.mjs";
 import { decide } from "./policy.mjs";
 import { read as readMemory } from "../memgate/gate.mjs";
+import { approval, recall, remember } from "./approval.mjs";
+
+// Where the hook keeps a session's recent prompts, the operator's own words (approval.mjs).
+const wordsFile = (session) => join(STATE, "operator", `${String(session).replace(/[^\w.-]/g, "_")}.json`);
 
 const readStdin = () => {
   try { return readFileSync(0, "utf8"); } catch { return ""; }
@@ -122,6 +126,11 @@ const main = async () => {
       break;
     case "UserPromptSubmit":
       record.prompt = scrub(input.prompt || "", 600);
+      try {
+        if (input.session_id) remember(wordsFile(input.session_id), input.prompt);
+      } catch (error) {
+        logError(error);
+      }
       await handOverMail(input, record);
       break;
     case "PreToolUse": {
@@ -147,8 +156,22 @@ const main = async () => {
         decision = "deny";
         why += " No one is attending this session to approve it, so it is blocked here: leave it for the operator, or file it to the queue as an item for them.";
       } else if (decision === "ask" && MODEL_APPROVED.has(input.permission_mode) && verdict.rules.some((rule) => rule.decision === "ask" && rule.person)) {
-        decision = "deny";
-        why += ` In ${input.permission_mode} mode a model, not the operator, would answer this prompt, so it is blocked: the operator runs it, or approves it from a session in default mode.`;
+        // Only the operator may approve these, so here they are denied, except a send the operator
+        // told this session to make in their own words (approval.mjs). That one is flagged, and
+        // Claude Code's own check decides it, as it decided every send before Oct 3.
+        const held = verdict.rules.filter((rule) => rule.decision === "ask" && rule.person);
+        const sendOnly = held.every((rule) => rule.id === "send-message");
+        const approved = sendOnly && approval(recall(wordsFile(input.session_id)), call.input, { self });
+        if (approved) {
+          decision = "flag";
+          record.approvedBy = scrub(approved.sentence, 300);
+          why = `The operator approved this send in their own words: "${record.approvedBy}". ${why}`;
+        } else {
+          decision = "deny";
+          why += sendOnly
+            ? ` In ${input.permission_mode} mode a model, not the operator, would answer this prompt, so it is blocked: the operator says to send it in a message that names who it goes to, or approves it from a session in default mode.`
+            : ` In ${input.permission_mode} mode a model, not the operator, would answer this prompt, so it is blocked: the operator runs it, or approves it from a session in default mode.`;
+        }
       }
       Object.assign(record, {
         tool: call.tool, id: input.tool_use_id, mode: input.permission_mode, input: redact(call.input),

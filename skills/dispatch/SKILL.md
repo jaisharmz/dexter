@@ -27,7 +27,8 @@ entry.
 
 Anything that is a **big feature, multi-session, or blocked** goes into the queue
 rather than starting immediately. You write the entry — `node kernel/queue.mjs add
-"<title>" --priority N --depends ...` — and confirm in one line what you filed and
+"[AI] <headline>" --bullet "<fact or step>" --priority N --depends ...` (a short
+headline, then one bullet per fact) — and confirm in one line what you filed and
 what it waits on. The operator never writes to `#queue` themselves.
 
 The test for deferring: would starting this now leave something half-built if

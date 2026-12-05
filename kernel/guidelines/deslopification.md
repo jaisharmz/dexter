@@ -28,6 +28,11 @@ open: the operator changed "right-to-work law" to "right to work law" in his own
 task pilot", "a 30 hour cap", "finetuning", "reorder" (2026-11-11: "remove hyphen when not
 needed").
 
+**"Against".** Don't use it unless the sentence needs it ("an injunction against the
+company"). "Pilot the post against a plain prompt", "weigh speed against cost" and
+"checked against the case" read as generated; say "compared with", name the test, or
+cut the comparison (2026-11-30, on a class brief).
+
 **The test.** Would a competent person write this sentence to another competent person
 they respect? If it reads like it's performing thoroughness rather than being
 thorough, cut it.

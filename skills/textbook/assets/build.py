@@ -229,8 +229,8 @@ def main():
         out = PAGE / "dist" / f'{book.get("slug", PAGE.parent.name)}.html'
         shell = (PAGE / "shell.html").read_text()
     page = shell.replace("<!--style-->", style)
-    singles = set(re.findall(r"<!--fig:([a-z0-9-]+)(?:@\d+)?-->", page))
-    page = re.sub(r"<!--(figs|fig):([a-z0-9-]+)(?:@(\d+))?-->", figs, page)
+    singles = set(re.findall(r"<!--fig:([a-z0-9-]+)(?:@[A-Z]?\d+)?-->", page))
+    page = re.sub(r"<!--(figs|fig):([a-z0-9-]+)(?:@([A-Z]?\d+))?-->", figs, page)
     page = re.sub(r"<!--ref:([a-z0-9-]+)-->", ref, page)
     if not only:
         unplaced = sorted(set(by_id) - set(numbers))
@@ -238,7 +238,7 @@ def main():
             errors.append("figures built but never placed: " + ", ".join(unplaced))
     if errors:
         sys.exit("\n".join(errors))
-    page = re.sub(r"<!--exercises:([a-z]+)@(\d+)-->", exercises, page)
+    page = re.sub(r"<!--exercises:([a-z]+)@([A-Z]?\d+)-->", exercises, page)
     page = page.replace("<!--scripts-->", scripts(units, only))
     out.write_text(page)
     print(f"wrote {out.relative_to(PAGE.parent)} ({len(page) // 1024} KB, "

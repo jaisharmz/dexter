@@ -82,6 +82,11 @@ test("an unreadable collision source fails closed", () => {
 test("a company mid-interview blocks a cold note but not the recruiter thread", () => {
   const live = { ...deps, raw: note, pipeline: (name) => `blocked: ${name}` };
   assert.deepEqual(ids(judge(card({ kind: "industry", company: "Acme" }), live).fail), ["pipeline"]);
+  // added by me: a signed company warns on a note and fails an application
+  const signed = { ...deps, raw: note, pipeline: (name) => `signed: ${name}` };
+  assert.deepEqual(ids(judge(card({ kind: "partner", company: "Acme" }), signed).fail), []);
+  assert.ok(ids(judge(card({ kind: "partner", company: "Acme" }), signed).warn).includes("pipeline"));
+  assert.ok(ids(judge(card({ act: "application", kind: "industry", company: "Acme" }), signed).fail).includes("pipeline"));
   assert.deepEqual(judge(card({ kind: "recruiter", company: "Acme" }), live).fail, []);
 });
 
