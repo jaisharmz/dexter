@@ -1,14 +1,32 @@
 # dexter over Discord
 
-The folder is the agent; Discord is an optional front door to it. With `./setup` done, an
-[OpenClaw](https://openclaw.ai) gateway runs Claude Code as a bot in a Discord server you own,
-so you can reach the agent from anywhere, your phone included. The skills, lenses, queue,
-memory and operating manual are the same files Claude Code reads in the folder. Discord adds
-the channels, the daily posts and a heartbeat.
+Discord is an optional way to reach your agent from your phone. The bot runs Claude Code in this
+same folder, with the same skills, lenses, queue, and memory.
 
 ```
- phone ─► Discord ─► OpenClaw gateway ─► Claude Code, reading and editing this folder
+ phone ─► Discord ─► OpenClaw gateway ─► Claude Code, in this folder
 ```
+
+## Set it up
+
+You need a machine that stays on. Install [OpenClaw](https://openclaw.ai), then run `./setup`:
+
+```
+curl -fsSL https://openclaw.ai/install.sh | bash -s -- --no-onboard
+./setup
+```
+
+It pauses for the steps only you can do:
+
+1. Make an empty Discord server.
+2. Create the bot in Discord's developer portal, and paste its token into `./setup`.
+3. Turn on the bot's Message Content intent.
+4. Invite the bot with the link `./setup` prints.
+
+`./setup` does the rest. It points OpenClaw at this folder with your Claude Code login, so the
+model runs on your subscription rather than API billing. It creates the channels, lets only your
+account drive the bot, installs the gateway as a service, and schedules the daily posts. Run it
+again any time, and `./setup doctor` checks every piece.
 
 ## How it behaves
 

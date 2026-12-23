@@ -5,6 +5,14 @@ notice adds an entry here, newest first. An entry says what a running Dexter now
 differently and where to read more. Smaller fixes and new `LEARNED.md` lessons ride along
 without an entry.
 
+## 2026-12-23
+
+- The explanations are rebuilt around `+simplified`. The README is now about 60 lines and three
+  diagrams (drawn in Excalidraw, sources in `docs/diagrams/`), and `docs/reference.md` holds everything it
+  used to say, plus the skills and lenses it had left out. Discord's setup steps are in `docs/discord.md`.
+- `CLAUDE.md`, which loads in every session, keeps only what `AGENTS.md` does not already say, and
+  `BOOTSTRAP.md` has four rules in place of a longer list of principles. No skill, script or lens was removed.
+
 ## 2026-12-05
 
 - A new lens, `+simplified` (short form `+simple`, `kernel/guidelines/simplified.md`): when one explanation
